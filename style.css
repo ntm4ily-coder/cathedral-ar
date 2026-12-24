@@ -123,3 +123,25 @@ summary{font-weight:500;cursor:pointer;padding:4px 0}
 .viewer .slide-hint{color:var(--gold);margin:14px 0 4px}
 .viewer .btn{align-self:flex-start;background:var(--gold);color:var(--olive)}
 .mindar-ui-overlay{z-index:5}
+
+/* trail complete */
+.next.finish{background:#a3291f;color:#fff}
+.complete{position:fixed;inset:0;z-index:36;background:var(--olive);color:var(--gold);overflow:auto;padding:max(24px,env(safe-area-inset-top)) 24px 40px;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center}
+.complete #complete-close{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));background:rgba(226,215,146,.15)}
+.complete h2{font-size:30px;max-width:300px}
+.stamp{width:200px;height:200px;color:#e0574a;transform:rotate(-8deg);margin:4px 0}
+.stamp svg{width:100%;height:100%;font-family:Poppins,sans-serif}
+.stamp.in{animation:stamp .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{0%{transform:rotate(-8deg) scale(1.8);opacity:0}60%{opacity:1}100%{transform:rotate(-8deg) scale(1)}}
+.c-stats{display:flex;gap:8px;width:100%}
+.c-stats div{flex:1;background:rgba(226,215,146,.1);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column}
+.c-stats b{font:400 28px/32px Lobster,serif}
+.c-stats span{font-size:11px;line-height:14px;opacity:.8}
+.c-note{font-size:14px;line-height:20px;margin:0}
+.c-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
+.c-grid figure{margin:0;aspect-ratio:3/4;border-radius:8px;background:#1d1b0e center/cover;position:relative;box-shadow:inset 0 0 0 2px var(--gold)}
+.c-grid figcaption{position:absolute;left:0;right:0;bottom:0;background:rgba(43,40,21,.8);font-size:10px;line-height:16px;border-radius:0 0 8px 8px}
+.c-name{width:100%;text-align:left;font-size:12px;display:flex;flex-direction:column;gap:4px}
+.c-name input{font:15px Poppins,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid rgba(226,215,146,.4);background:rgba(226,215,146,.08);color:var(--gold)}
+.c-gold{background:var(--gold);color:var(--olive)}
+.c-plain{text-decoration:none;background:transparent}

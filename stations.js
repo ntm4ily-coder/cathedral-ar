@@ -37,6 +37,10 @@ export const STATIONS = [
 // 561×831 px image (tools/make_targets.py). In MindAR units (target width = 1) that is:
 export const PANEL = { w: 460 / 561, h: 635 / 561, y: (831 / 2 - (63.5 + 635 / 2)) / 561 };
 
+// The walking trail: Stations I and XIV are elsewhere in the cathedral, so finishing
+// II to XIII completes the tour (and earns the stamp).
+export const TRAIL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+
 // Caption types, shown as a small label above each station's caption.
 export const KINDS = { look: 'Look closer', story: 'The story', restore: 'Restoring Pugin' };
 

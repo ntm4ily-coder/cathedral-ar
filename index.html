@@ -151,6 +151,31 @@
   <button id="v-next" class="btn btn-dark"></button>
 </section>
 
+<!-- Trail complete -->
+<section id="complete" class="screen complete" hidden>
+  <button id="complete-close" class="round-x" aria-label="Close">✕</button>
+  <p class="eyebrow">Trail complete · <span id="c-date"></span></p>
+  <h2>You walked the Way of the Cross</h2>
+  <div id="stamp" class="stamp" aria-label="Stamp: Pugin Trail, stations II to XIII complete">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="ring" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
+      <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text font-size="12.5" font-weight="600" fill="currentColor"><textPath href="#ring" textLength="468" lengthAdjust="spacing">NOTTINGHAM CATHEDRAL • PUGIN TRAIL •</textPath></text>
+      <rect x="97" y="46" width="6" height="26" fill="currentColor"/><rect x="89" y="53" width="22" height="5" fill="currentColor"/>
+      <text x="100" y="112" text-anchor="middle" font-family="Lobster" font-size="38" fill="currentColor">II–XIII</text>
+      <text x="100" y="134" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing="1.2" fill="currentColor">STATIONS COMPLETE</text>
+      <text id="stamp-date" x="100" y="149" text-anchor="middle" font-size="8.5" fill="currentColor"></text>
+    </svg>
+  </div>
+  <div id="c-stats" class="c-stats"></div>
+  <p class="c-note">You saw all twelve panels on the trail in Pugin’s colours, and at Station VI, traces of the real paint that survives under the white.</p>
+  <div id="c-grid" class="c-grid"></div>
+  <label class="c-name"><span>Name for your certificate (optional)</span><input id="c-name" type="text" maxlength="40" placeholder="Your name"></label>
+  <button id="c-cert" class="btn wide c-gold">Save my certificate</button>
+  <button id="c-again" class="btn wide btn-outline c-plain">See all stations</button>
+</section>
+
 <!-- Quiet times -->
 <section id="quiet" class="screen overlay-screen" hidden>
   <div class="dialog">

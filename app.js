@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MindARThree } from './vendor/mindar/mindar-image-three.prod.js';
-import { STATIONS, roman, QUIET_TIMES, PANEL, KINDS } from './stations.js';
+import { STATIONS, roman, QUIET_TIMES, PANEL, KINDS, TRAIL } from './stations.js';
 import { makeColourMaterial } from './colours.js';
 import { buzz } from './haptics.js';
 
@@ -18,12 +18,23 @@ function firstUnvisited() {
   const trackable = STATIONS.find((s) => s.target !== null && !visited.has(s.n));
   return (trackable || STATIONS.find((s) => !visited.has(s.n)) || STATIONS[0]).n;
 }
-function markVisited(n) { visited.add(n); localStorage.setItem('visited', JSON.stringify([...visited])); renderProgress(); }
-function nextAfter(n) { return n >= STATIONS.length ? null : n + 1; }
+const visitLog = JSON.parse(localStorage.getItem('visitLog') || '{}');   // station -> first visit time (ms)
+function markVisited(n) {
+  visited.add(n); localStorage.setItem('visited', JSON.stringify([...visited]));
+  if (!visitLog[n]) { visitLog[n] = Date.now(); localStorage.setItem('visitLog', JSON.stringify(visitLog)); }
+  renderProgress();
+}
+const trailDone = () => TRAIL.every((n) => visited.has(n));
+// next station on the trail that hasn't been visited, going round from n
+function nextAfter(n) {
+  const i = TRAIL.indexOf(n);
+  const order = i < 0 ? TRAIL : [...TRAIL.slice(i + 1), ...TRAIL.slice(0, i)];
+  return order.find((x) => !visited.has(x)) ?? null;
+}
 
 function renderProgress() {
-  $('progress-text').textContent = `${visited.size} of ${STATIONS.length} visited`;
-  $('progress-dots').innerHTML = STATIONS.map((s) => `<i class="${s.n === current ? 'cur' : visited.has(s.n) ? 'on' : ''}"></i>`).join('');
+  $('progress-text').textContent = `${TRAIL.filter((n) => visited.has(n)).length} of ${TRAIL.length} visited`;
+  $('progress-dots').innerHTML = TRAIL.map((n) => `<i class="${n === current ? 'cur' : visited.has(n) ? 'on' : ''}"></i>`).join('');
 }
 function renderFinder() {
   const s = byN(current);
@@ -173,9 +184,12 @@ function fillCard(s) {
   $('card-kind').textContent = KINDS[s.kind] || ''; $('card-flag').textContent = s.flag || ''; $('card-flag').hidden = !s.flag;
   $('card-more-text').textContent = s.more; $('card-more').open = false;
   const nx = nextAfter(s.n);
-  $('next-btn').textContent = nx ? `Next: Station ${roman(nx)} →` : 'See all stations →';
+  const done = trailDone();
+  $('next-btn').classList.toggle('finish', done);
+  $('next-btn').textContent = done ? 'You’ve finished! See your stamp →' : nx ? `Next: Station ${roman(nx)} →` : 'See all stations →';
   $('next-btn').onclick = () => {
     cancelAnimationFrame(revealAnim);
+    if (done) { openComplete(); return; }
     if (!nx) { renderList(); show('list'); return; }
     current = nx; active = null; hide('card'); show('finder'); renderFinder();
   };
@@ -253,6 +267,65 @@ function closeViewer() {
   hide('viewer');
 }
 $('viewer-back').addEventListener('click', () => closeViewer());
+
+// ---------- trail complete ----------
+const fmtDate = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+function tripSummary() {
+  const times = TRAIL.map((n) => visitLog[n]).filter(Boolean);
+  const mins = times.length > 1 ? Math.max(1, Math.round((Math.max(...times) - Math.min(...times)) / 60000)) : null;
+  return { count: TRAIL.length, mins, date: fmtDate(new Date(times.length ? Math.max(...times) : Date.now())) };
+}
+function openComplete() {
+  const t = tripSummary();
+  $('c-date').textContent = t.date; $('stamp-date').textContent = t.date.toUpperCase();
+  $('c-stats').innerHTML = `<div><b>${t.count}</b><span>stations</span></div><div><b>${t.mins ?? '–'}</b><span>minutes</span></div><div><b>${t.count}</b><span>panels in colour</span></div>`;
+  $('c-grid').innerHTML = TRAIL.map((n) => `<figure style="background-image:url(assets/targets/station${n}.jpg)"><figcaption>${roman(n)}</figcaption></figure>`).join('');
+  show('complete'); buzz();
+  $('stamp').classList.remove('in'); void $('stamp').offsetWidth; $('stamp').classList.add('in');
+}
+$('complete-close').addEventListener('click', () => hide('complete'));
+$('c-again').addEventListener('click', () => { hide('complete'); renderList(); show('list'); });
+$('c-cert').addEventListener('click', () => drawCertificate($('c-name').value.trim()).then((url) => {
+  const a = document.createElement('a'); a.href = url; a.download = 'pugin-trail-certificate.png'; a.click();
+}));
+
+// Certificate as a PNG the visitor can keep (1080×1350, drawn on a canvas so it works offline).
+async function drawCertificate(name) {
+  await document.fonts.load('40px Lobster'); await document.fonts.load('500 20px Poppins');
+  const t = tripSummary(); const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#dad4be'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#2b2815'; g.lineWidth = 3; g.strokeRect(40, 40, W - 80, H - 80); g.lineWidth = 1; g.strokeRect(56, 56, W - 112, H - 112);
+  g.fillStyle = '#2b2815'; g.textAlign = 'center';
+  g.font = '500 26px Poppins'; g.fillText('NOTTINGHAM CATHEDRAL', W / 2, 150);
+  g.font = '400 84px Lobster'; g.fillText('The Pugin Trail', W / 2, 260);
+  g.font = '400 30px Poppins'; g.fillText('This is to certify that', W / 2, 340);
+  g.font = '400 64px Lobster'; g.fillText(name || 'a curious visitor', W / 2, 425);
+  g.font = '400 30px Poppins';
+  ['walked the Stations of the Cross, II to XIII,', 'and saw Pugin’s panels in colour again.'].forEach((l, i) => g.fillText(l, W / 2, 495 + i * 44));
+  drawStamp(g, W / 2, 800, 190, t.date.toUpperCase(), -0.12);
+  g.font = '500 28px Poppins'; g.fillText(t.date, W / 2, 1100);
+  g.font = '400 22px Poppins'; g.globalAlpha = .7;
+  g.fillText('Restoring Pugin · Nottingham Cathedral', W / 2, 1210);
+  g.fillText('Colours shown in the app are an artistic impression.', W / 2, 1244); g.globalAlpha = 1;
+  return c.toDataURL('image/png');
+}
+function drawStamp(g, x, y, r, date, rot) {
+  const ink = '#a3291f';
+  g.save(); g.translate(x, y); g.rotate(rot); g.strokeStyle = ink; g.fillStyle = ink;
+  g.lineWidth = 8; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+  g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r - 46, 0, 7); g.stroke();
+  // letters spaced evenly right round the ring
+  const ring = (text, rad, start) => { g.font = '600 26px Poppins';
+    const ws = [...text].map((ch) => g.measureText(ch).width / rad); const gap = (Math.PI * 2 - ws.reduce((a, b) => a + b, 0)) / ws.length;
+    let a = start; [...text].forEach((ch, i) => { g.save(); g.rotate(a + ws[i] / 2); g.fillText(ch, 0, -rad); g.restore(); a += ws[i] + gap; }); };
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  ring('NOTTINGHAM CATHEDRAL • PUGIN TRAIL • ', r - 23, -Math.PI / 2 - 1.2);
+  g.fillRect(-5, -110, 10, 56); g.fillRect(-22, -96, 44, 10);          // cross
+  g.font = '400 92px Lobster'; g.fillText('II–XIII', 0, -4);
+  g.font = '600 22px Poppins'; g.fillText('STATIONS COMPLETE', 0, 62); g.font = '500 18px Poppins'; g.fillText(date, 0, 94);
+  g.restore();
+}
 
 renderProgress();
 
