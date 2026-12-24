@@ -279,7 +279,6 @@ function openComplete() {
   const t = tripSummary();
   $('c-date').textContent = t.date; $('stamp-date').textContent = t.date.toUpperCase();
   $('c-stats').innerHTML = `<div><b>${t.count}</b><span>stations</span></div><div><b>${t.mins ?? '–'}</b><span>minutes</span></div><div><b>${t.count}</b><span>panels in colour</span></div>`;
-  $('c-grid').innerHTML = TRAIL.map((n) => `<figure style="background-image:url(assets/targets/station${n}.jpg)"><figcaption>${roman(n)}</figcaption></figure>`).join('');
   show('complete'); buzz();
   $('stamp').classList.remove('in'); void $('stamp').offsetWidth; $('stamp').classList.add('in');
 }
