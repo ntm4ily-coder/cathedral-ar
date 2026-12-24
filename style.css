@@ -67,9 +67,21 @@ img{display:block;max-width:100%}
 .finder-text{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:18px}
 .finder-text strong{font-weight:600;font-size:15px}
 .link{background:none;border:0;padding:4px 0 0;color:var(--olive);text-decoration:underline;font:500 13px Poppins,sans-serif;text-align:left;cursor:pointer}
-.card{position:absolute;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:11;background:rgba(226,215,146,.97);color:var(--olive);border-radius:24px;padding:16px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-height:70vh;overflow:auto;animation:rise .35s ease-out}
+.ar-sheet{position:absolute;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:11;display:flex;flex-direction:column;gap:10px;animation:rise .35s ease-out}
+.dock{background:rgba(43,40,21,.9);color:var(--gold);border-radius:20px;padding:10px 16px 8px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.dock .slide-hint{color:var(--gold);margin:0 0 2px}
+.dock .reveal input{--track:rgba(226,215,146,.3);--thumb:var(--gold)}
+.dock .disclaimer{margin:0;opacity:.6}
+.card{background:rgba(226,215,146,.97);color:var(--olive);border-radius:24px;padding:16px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-height:52vh;overflow:auto}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
-.card-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.card-head{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;padding:0;margin:0 0 8px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.head-text{flex:1;display:flex;flex-direction:column;align-items:flex-start}.head-text .eyebrow{display:block}
+.card .h3{font-size:16px;line-height:20px;font-weight:500}
+.chev{width:30px;height:30px;border-radius:50%;background:rgba(43,40,21,.12);flex:none;position:relative}
+.chev::after{content:'';position:absolute;left:10px;top:8px;width:8px;height:8px;border-right:2px solid var(--olive);border-bottom:2px solid var(--olive);transform:rotate(45deg)}
+.collapsed .chev::after{top:12px;transform:rotate(-135deg)}
+.collapsed .card{padding:10px 14px}.collapsed .card-head{margin:0}.collapsed .card-body,.collapsed .flag{display:none!important}
+.collapsed .eyebrow{display:none}
 .badge{width:34px;height:34px;border-radius:50%;background:var(--olive);color:var(--gold);display:grid;place-items:center;font-weight:600;flex:none}
 .eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;line-height:16px}
 .card h3{font-size:16px;line-height:20px}

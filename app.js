@@ -158,7 +158,7 @@ function onFound(s) {
   current = s.n;
   active = { station: s };
   fillCard(s);
-  hide('finder'); show('card');
+  hide('finder'); show('card'); $('card').classList.remove('collapsed');
   // gently demonstrate the slider: wipe colour in to halfway
   $('reveal').value = 0; applyReveal();
   cancelAnimationFrame(revealAnim);
@@ -186,6 +186,9 @@ function applyReveal() {
   const m = active?.station?._material; if (m) m.uniforms.uReveal.value = v;
   if (viewerMat) viewerMat.uniforms.uReveal.value = v;
 }
+$('card-toggle').addEventListener('click', () => {
+  const c = $('card').classList.toggle('collapsed'); $('card-toggle').setAttribute('aria-expanded', String(!c));
+});
 $('reveal').addEventListener('input', () => { cancelAnimationFrame(revealAnim); applyReveal(); });
 
 async function stopAR() {

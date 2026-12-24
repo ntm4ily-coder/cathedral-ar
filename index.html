@@ -104,22 +104,29 @@
     </div>
   </div>
 
-  <div id="card" class="card" hidden>
-    <div class="card-head">
-      <span class="badge" id="card-num">7</span>
-      <div><p class="eyebrow">Station <span id="card-roman">VII</span></p><h3 id="card-title"></h3><span id="card-flag" class="flag" hidden></span></div>
+  <div id="card" class="ar-sheet" hidden>
+    <div class="dock">
+      <p class="slide-hint">↔ Slide to see the difference</p>
+      <div class="reveal">
+        <span>Today</span>
+        <input id="reveal" type="range" min="0" max="100" value="0" aria-label="Reveal Pugin's colours">
+        <span>Pugin’s colours</span>
+      </div>
+      <p class="disclaimer">Colours are an artistic impression, not a historical record.</p>
     </div>
-    <p id="card-kind" class="kind"></p>
-    <p id="card-hook" class="hook"></p>
-    <p class="slide-hint">↔ Slide to see the difference</p>
-    <div class="reveal">
-      <span>Today</span>
-      <input id="reveal" type="range" min="0" max="100" value="0" aria-label="Reveal Pugin's colours">
-      <span>Pugin’s colours</span>
+    <div class="card" id="card-box">
+      <button class="card-head" id="card-toggle" aria-expanded="true" aria-label="Show or hide station details">
+        <span class="badge" id="card-num">7</span>
+        <span class="head-text"><span class="eyebrow">Station <span id="card-roman">VII</span></span><span class="h3" id="card-title"></span><span id="card-flag" class="flag" hidden></span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="card-body">
+        <p id="card-kind" class="kind"></p>
+        <p id="card-hook" class="hook"></p>
+        <details id="card-more"><summary>Read more</summary><p id="card-more-text"></p></details>
+        <button id="next-btn" class="next"></button>
+      </div>
     </div>
-    <p class="disclaimer">Colours are an artistic impression, not a historical record.</p>
-    <details id="card-more"><summary>Read more</summary><p id="card-more-text"></p></details>
-    <button id="next-btn" class="next"></button>
   </div>
   <div id="error" class="error" hidden></div>
 </div>
