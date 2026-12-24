@@ -189,7 +189,11 @@ function applyReveal() {
 $('card-toggle').addEventListener('click', () => {
   const c = $('card').classList.toggle('collapsed'); $('card-toggle').setAttribute('aria-expanded', String(!c));
 });
-$('reveal').addEventListener('input', () => { cancelAnimationFrame(revealAnim); applyReveal(); });
+$('reveal').addEventListener('input', () => {
+  cancelAnimationFrame(revealAnim); applyReveal();
+  // fold the details away while the visitor compares, so more of the panel is visible
+  if (!$('card').classList.contains('collapsed')) { $('card').classList.add('collapsed'); $('card-toggle').setAttribute('aria-expanded', 'false'); }
+});
 
 async function stopAR() {
   cancelAnimationFrame(revealAnim);
