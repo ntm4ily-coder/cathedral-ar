@@ -77,7 +77,12 @@ async function loadStationModel(s) {
   const src = gltf.scene.clone(true);
   let mesh; src.traverse((o) => { if (o.isMesh) mesh = o; });
   const box = new THREE.Box3().setFromBufferAttribute(mesh.geometry.attributes.position);
-  const mat = makeColourMaterial(mesh.material.map, box);
+  let past = null;
+  if (s.past) {
+    if (!modelCache.has(s.past)) modelCache.set(s.past, new THREE.TextureLoader().loadAsync(s.past));
+    past = { map: await modelCache.get(s.past), fit: s.pastFit };
+  }
+  const mat = makeColourMaterial(mesh.material.map, box, past);
   mesh.material = mat;
   const size = box.getSize(new THREE.Vector3()); const centre = box.getCenter(new THREE.Vector3());
   src.position.copy(centre).multiplyScalar(-1);

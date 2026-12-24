@@ -7,12 +7,18 @@ import * as THREE from 'three';
 // edges, and saturated areas (the painted frame) are left alone. Texture brightness is
 // kept as shading. uBox and uLayers are tuned per scan.
 // uReveal (0..1) wipes the impression across the panel from left to right.
-export function makeColourMaterial(map, bounds) {
+// If `past` is given ({ map, fit: [ax, bx, ay, by] }), the colour comes from a frontal
+// reference painting projected onto the scan instead: uv = (ax*n.x + bx, ay*n.y + by).
+export function makeColourMaterial(map, bounds, past = null) {
   map.colorSpace = THREE.NoColorSpace;
+  if (past) past.map.colorSpace = THREE.NoColorSpace;
   return new THREE.ShaderMaterial({
     uniforms: {
       map: { value: map },
       uReveal: { value: 0 },
+      pastMap: { value: past ? past.map : map },
+      uUsePast: { value: past ? 1 : 0 },
+      uFit: { value: new THREE.Vector4(...(past ? past.fit : [1, 0, 1, 0])) },
       uMin: { value: bounds.min.clone() },
       uMax: { value: bounds.max.clone() },
       uBox: { value: new THREE.Vector4(0.23, 0.17, 0.79, 0.835) },   // relief area (x0, y0, x1, y1) in 0..1
@@ -26,6 +32,7 @@ export function makeColourMaterial(map, bounds) {
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D map; uniform float uReveal; uniform vec3 uMin; uniform vec3 uMax; uniform vec4 uBox; uniform vec3 uLayers;
+      uniform sampler2D pastMap; uniform float uUsePast; uniform vec4 uFit;
       varying vec2 vUv; varying vec3 vPos;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
@@ -57,6 +64,12 @@ export function makeColourMaterial(map, bounds) {
         float shade = clamp(lum / 0.66, 0.30, 1.30);
         vec3 painted = mix(tex, base * shade, pale);
         painted = mix(painted, vec3(0.95, 0.78, 0.33) * shade, pale * smoothstep(uLayers.z, uLayers.z + 0.06, d) * 0.7); // gilded edges
+        if (uUsePast > 0.5) {
+          vec2 puv = vec2(uFit.x * n.x + uFit.y, uFit.z * n.y + uFit.w);
+          vec3 ref = texture2D(pastMap, puv).rgb;
+          float relief = clamp(lum / 0.6, 0.6, 1.3);          // keep some of the scan's real depth shading
+          painted = ref * mix(1.0, relief, 0.35);
+        }
         float side = step(n.x, uReveal);
         vec3 col = mix(tex, painted, side);
         float line = 1.0 - smoothstep(0.0, 0.006, abs(n.x - uReveal));
