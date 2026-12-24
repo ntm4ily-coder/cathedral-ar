@@ -172,7 +172,7 @@ function fillCard(s) {
   $('card-title').textContent = s.title; $('card-hook').textContent = s.hook;
   $('card-more-text').textContent = s.more; $('card-more').open = false;
   const nx = nextAfter(s.n);
-  $('next-btn').innerHTML = nx ? `Next: Station ${roman(nx)} →<b>${byN(nx).title}</b>` : `You’ve reached the last station →<b>See all stations</b>`;
+  $('next-btn').textContent = nx ? `Next: Station ${roman(nx)} →` : 'See all stations →';
   $('next-btn').onclick = () => {
     cancelAnimationFrame(revealAnim);
     if (!nx) { renderList(); show('list'); return; }
