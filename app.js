@@ -290,7 +290,7 @@ $('c-quiz').addEventListener('click', () => { qi = 0; qScore = 0; hide('q-done')
 $('quiz-close').addEventListener('click', () => hide('quiz'));
 function renderQuestion() {
   const q = QUIZ[qi];
-  $('q-step').textContent = `${qi + 1} of ${QUIZ.length}`;
+  $('q-step').textContent = QUIZ.length > 1 ? ` · ${qi + 1} of ${QUIZ.length}` : ''; $('q-dots').hidden = QUIZ.length < 2;
   $('q-dots').innerHTML = QUIZ.map((_, i) => `<i class="${i < qi ? 'on' : i === qi ? 'cur' : ''}"></i>`).join('');
   $('q-text').textContent = q.q; hide('q-explain'); hide('q-next');
   $('q-options').innerHTML = q.options.map((o, i) => `<button class="q-opt" data-i="${i}">${o}</button>`).join('');
@@ -306,7 +306,7 @@ $('q-options').addEventListener('click', (e) => {
 $('q-next').addEventListener('click', () => {
   qi++;
   if (qi < QUIZ.length) { renderQuestion(); return; }
-  hide('q-ask'); $('q-score').textContent = `${qScore} of ${QUIZ.length} correct`; show('q-done');
+  hide('q-ask'); $('q-score').textContent = qScore === QUIZ.length ? 'Well done!' : 'Good try!'; show('q-done');
 });
 
 $('c-cert').addEventListener('click', () => drawCertificate($('c-name').value.trim()).then((url) => {

@@ -41,14 +41,10 @@ export const PANEL = { w: 460 / 561, h: 635 / 561, y: (831 / 2 - (63.5 + 635 / 2
 // II to XIII completes the tour (and earns the stamp).
 export const TRAIL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 
-// Quiz before the certificate: answers are things the visitor has just seen on the trail.
+// Quiz before the certificate (one question for now; add more entries to lengthen it).
 export const QUIZ = [
   { q: 'Whose colour scheme are you seeing in the app?', options: ['Augustus Pugin', 'Christopher Wren', 'Charles Barry'], answer: 0,
     explain: 'Augustus Welby Northmore Pugin designed the cathedral, a pioneer of the Gothic Revival.' },
-  { q: 'Who helps Jesus carry the cross at Station V?', options: ['Veronica', 'Simon of Cyrene', 'A Roman soldier'], answer: 1,
-    explain: 'The inscription reads “Jesus is helped by Simon of Cyrene”.' },
-  { q: 'What can you still see on Station VI?', options: ['A carved signature', 'Traces of the original paint', 'A hidden doorway'], answer: 1,
-    explain: 'Station VI is partly stripped back, showing some of the colour under the white.' },
 ];
 
 // Caption types, shown as a small label above each station's caption.
