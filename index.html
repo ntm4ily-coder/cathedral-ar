@@ -170,9 +170,28 @@
   </div>
   <div id="c-stats" class="c-stats"></div>
   <p class="c-note">You saw all twelve panels on the trail in Pugin’s colours, and at Station VI, traces of the real paint that survives under the white.</p>
-  <label class="c-name"><span>Name for your certificate (optional)</span><input id="c-name" type="text" maxlength="40" placeholder="Your name"></label>
-  <button id="c-cert" class="btn wide c-gold">Save my certificate</button>
+  <button id="c-quiz" class="btn wide c-gold">Answer a quiz to save your certificate</button>
   <button id="c-again" class="btn wide btn-outline c-plain">See all stations</button>
+</section>
+
+<!-- Quiz before the certificate -->
+<section id="quiz" class="screen complete quiz" hidden>
+  <button id="quiz-close" class="round-x" aria-label="Close">✕</button>
+  <div id="q-ask">
+    <p class="eyebrow">Quick quiz · <span id="q-step"></span></p>
+    <div class="q-dots" id="q-dots"></div>
+    <h2 id="q-text"></h2>
+    <div id="q-options" class="q-options"></div>
+    <p id="q-explain" class="c-note" hidden></p>
+    <button id="q-next" class="btn wide c-gold" hidden></button>
+  </div>
+  <div id="q-done" hidden>
+    <p class="eyebrow">Quiz complete</p>
+    <h2 id="q-score"></h2>
+    <p class="c-note">Your certificate is ready.</p>
+    <label class="c-name"><span>Name for your certificate (optional)</span><input id="c-name" type="text" maxlength="40" placeholder="Your name"></label>
+    <button id="c-cert" class="btn wide c-gold">Save my certificate</button>
+  </div>
 </section>
 
 <!-- Quiet times -->

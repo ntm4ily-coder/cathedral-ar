@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MindARThree } from './vendor/mindar/mindar-image-three.prod.js';
-import { STATIONS, roman, QUIET_TIMES, PANEL, KINDS, TRAIL } from './stations.js';
+import { STATIONS, roman, QUIET_TIMES, PANEL, KINDS, TRAIL, QUIZ } from './stations.js';
 import { makeColourMaterial } from './colours.js';
 import { buzz } from './haptics.js';
 
@@ -284,6 +284,31 @@ function openComplete() {
 }
 $('complete-close').addEventListener('click', () => hide('complete'));
 $('c-again').addEventListener('click', () => { hide('complete'); renderList(); show('list'); });
+// ---------- quiz ----------
+let qi = 0; let qScore = 0;
+$('c-quiz').addEventListener('click', () => { qi = 0; qScore = 0; hide('q-done'); show('q-ask'); renderQuestion(); show('quiz'); });
+$('quiz-close').addEventListener('click', () => hide('quiz'));
+function renderQuestion() {
+  const q = QUIZ[qi];
+  $('q-step').textContent = `${qi + 1} of ${QUIZ.length}`;
+  $('q-dots').innerHTML = QUIZ.map((_, i) => `<i class="${i < qi ? 'on' : i === qi ? 'cur' : ''}"></i>`).join('');
+  $('q-text').textContent = q.q; hide('q-explain'); hide('q-next');
+  $('q-options').innerHTML = q.options.map((o, i) => `<button class="q-opt" data-i="${i}">${o}</button>`).join('');
+}
+$('q-options').addEventListener('click', (e) => {
+  const b = e.target.closest('.q-opt'); if (!b || b.disabled) return;
+  const q = QUIZ[qi]; const pick = Number(b.dataset.i);
+  if (pick === q.answer) { qScore++; buzz(); }
+  [...$('q-options').children].forEach((el, i) => { el.disabled = true; el.classList.toggle('right', i === q.answer); el.classList.toggle('picked', i === pick && pick !== q.answer); });
+  $('q-explain').textContent = (pick === q.answer ? 'Correct! ' : 'Not quite. ') + q.explain; show('q-explain');
+  $('q-next').textContent = qi < QUIZ.length - 1 ? 'Next question →' : 'See my result →'; show('q-next');
+});
+$('q-next').addEventListener('click', () => {
+  qi++;
+  if (qi < QUIZ.length) { renderQuestion(); return; }
+  hide('q-ask'); $('q-score').textContent = `${qScore} of ${QUIZ.length} correct`; show('q-done');
+});
+
 $('c-cert').addEventListener('click', () => drawCertificate($('c-name').value.trim()).then((url) => {
   const a = document.createElement('a'); a.href = url; a.download = 'pugin-trail-certificate.png'; a.click();
 }));
