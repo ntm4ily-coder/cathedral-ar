@@ -218,12 +218,13 @@ async function openViewer(n) {
   $('v-next').textContent = nx ? `Next: Station ${roman(nx)}` : 'See all stations';
   $('v-next').onclick = () => (nx ? openViewer(nx) : (renderList(), show('list')));
   show('viewer'); markVisited(n);
-  const old = document.querySelector('#viewer .reveal'); if (old) old.remove();
+  document.querySelectorAll('#viewer .reveal, #viewer .slide-hint').forEach((el) => el.remove());
   if (!s.model && !s.photo) { media.textContent = 'A photo of this panel will be added soon.'; return; }
   media.style.backgroundImage = '';
+  const hint = document.createElement('p'); hint.className = 'slide-hint'; hint.textContent = '↔ Slide to see the difference';
   const slider = document.createElement('div'); slider.className = 'reveal';
   slider.innerHTML = '<span>Today</span><input type="range" min="0" max="100" value="50" aria-label="Reveal Pugin\'s colours"><span>Pugin’s colours</span>';
-  media.after(slider);
+  media.after(hint, slider);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   media.appendChild(renderer.domElement);

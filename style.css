@@ -103,5 +103,7 @@ summary{font-weight:500;cursor:pointer;padding:4px 0}
 .v-media{width:100%;aspect-ratio:4/5;border-radius:20px;background:#1d1b0e center/cover;overflow:hidden;position:relative;display:grid;place-items:center;text-align:center;padding:20px;font-size:13px}
 .v-media canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 .viewer .reveal{color:var(--gold)}
+.viewer .reveal input{accent-color:var(--gold)}
+.viewer .slide-hint{color:var(--gold);margin:14px 0 4px}
 .viewer .btn{align-self:flex-start;background:var(--gold);color:var(--olive)}
 .mindar-ui-overlay{z-index:5}
