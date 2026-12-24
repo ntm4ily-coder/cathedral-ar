@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MindARThree } from './vendor/mindar/mindar-image-three.prod.js';
-import { STATIONS, roman, QUIET_TIMES } from './stations.js';
+import { STATIONS, roman, QUIET_TIMES, PANEL } from './stations.js';
 import { makeColourMaterial } from './colours.js';
 import { buzz } from './haptics.js';
 
@@ -70,8 +70,26 @@ $('orient-next').addEventListener('click', () => { hide('orient'); sessionStorag
 
 // ---------- shared model loading ----------
 const modelCache = new Map();
+// Stations without a 3D scan get a flat panel cut from their target photo (the relief inside
+// the red frame), coloured with the same shader. Size: PANEL units, i.e. target width = 1.
+async function loadFlatPanel(s) {
+  if (!modelCache.has(s.photo)) modelCache.set(s.photo, new THREE.TextureLoader().loadAsync(s.photo));
+  const map = await modelCache.get(s.photo);
+  const geo = new THREE.PlaneGeometry(PANEL.w, PANEL.h);
+  // show only the part of the photo inside the red frame
+  const u0 = 0.5 - PANEL.w / 2, v0 = 0.5 + PANEL.y * 561 / 831 - PANEL.h * 561 / 831 / 2;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * PANEL.w, v0 + uv.getY(i) * PANEL.h * 561 / 831);
+  geo.computeBoundingBox();
+  const box = geo.boundingBox.clone(); box.min.z = 0; box.max.z = 1;
+  const mat = makeColourMaterial(map, box, null, { flat: true });
+  const wrap = new THREE.Group(); wrap.add(new THREE.Mesh(geo, mat));
+  wrap.userData.material = mat; wrap.userData.size = new THREE.Vector3(PANEL.w, PANEL.h, 0); wrap.userData.flat = true;
+  return wrap;
+}
+
 async function loadStationModel(s) {
-  if (!s.model) return null;
+  if (!s.model) return s.photo ? loadFlatPanel(s) : null;
   if (!modelCache.has(s.model)) modelCache.set(s.model, new GLTFLoader().loadAsync(s.model));
   const gltf = await modelCache.get(s.model);
   const src = gltf.scene.clone(true);
@@ -106,13 +124,15 @@ async function startAR() {
     const { renderer, scene, camera } = mindar;
     for (const s of STATIONS.filter((x) => x.target !== null)) {
       const anchor = mindar.addAnchor(s.target);
-      const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1.2)),
+      const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(PANEL.w, PANEL.h)),
         new THREE.LineBasicMaterial({ color: 0xe2d792 }));
+      frame.position.y = PANEL.y;
       anchor.group.add(frame);
       loadStationModel(s).then((m) => {
         if (!m) return;
-        m.scale.setScalar(0.95 / Math.max(m.userData.size.x, m.userData.size.y * 0.83));
-        m.position.z = 0.02;
+        const fit = s.modelFit || { width: 1, dy: 0 };   // flat panels are already the red frame's size
+        if (!m.userData.flat) m.scale.setScalar(fit.width * PANEL.w / m.userData.size.x);
+        m.position.set(0, PANEL.y + fit.dy * PANEL.w, m.userData.flat ? 0.002 : 0.02);
         anchor.group.add(m); s._material = m.userData.material;
         if (active?.station === s) applyReveal();
       });
@@ -198,7 +218,7 @@ async function openViewer(n) {
   $('v-next').onclick = () => (nx ? openViewer(nx) : (renderList(), show('list')));
   show('viewer'); markVisited(n);
   const old = document.querySelector('#viewer .reveal'); if (old) old.remove();
-  if (!s.model) { if (!s.photo) media.textContent = 'A photo and 3D view of this panel will be added soon.'; return; }
+  if (!s.model && !s.photo) { media.textContent = 'A photo of this panel will be added soon.'; return; }
   media.style.backgroundImage = '';
   const slider = document.createElement('div'); slider.className = 'reveal';
   slider.innerHTML = '<span>Today</span><input type="range" min="0" max="100" value="50" aria-label="Reveal Pugin\'s colours"><span>Pugin’s colours</span>';

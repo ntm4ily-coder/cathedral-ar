@@ -15,8 +15,11 @@ Live: https://cathedral-ar.vercel.app (auto-deploys from `main`).
 - `app.js` – screens: landing → camera access → orientation → AR (finder, card, next station, list) and a no-camera viewer
 
 ## Adding a station
-1. Take a straight-on photo of the panel in normal light, crop to the frame, save as `assets/targets/stationN.jpg`.
-2. Recompile all targets into `assets/targets.mind` in the same order (MindAR online compiler, or `tools/compile.html` + `tools/compile.mjs`).
-3. In `stations.js` set that station's `target` (its index in the .mind file) and `photo`; add `model` if there is a scan.
+1. Take a straight-on photo of the panel in normal light. Note the four outer corners of the red inner frame (pixels) in `tools/target_corners.json`.
+2. Run `python3 tools/make_targets.py tools/target_corners.json assets/targets` to straighten it into `assets/targets/stationN.jpg` (the fixed layout `PANEL` in stations.js depends on).
+3. Add N to `TARGET_ORDER` in `stations.js`, then recompile: serve the repo on port 8766 and run `node tools/compile.mjs` (writes `assets/targets.mind`).
+4. Optional: add a `model` (3D scan, plus `modelFit`) and a `past` colour reference. Without a scan, the colour slider paints a flat impression over the photo.
+
+Stations 2 to 13 have targets (photos from December 2026). Stations 1 and 14 still need photos.
 
 Run locally: `python3 -m http.server 8765` then open http://localhost:8765. Phones need https for the camera, so test on Vercel.
