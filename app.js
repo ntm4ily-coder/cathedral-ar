@@ -22,8 +22,8 @@ function markVisited(n) { visited.add(n); localStorage.setItem('visited', JSON.s
 function nextAfter(n) { return n >= STATIONS.length ? null : n + 1; }
 
 function renderProgress() {
-  $('progress-text').textContent = `${visited.size} of ${STATIONS.length}`;
-  $('progress-dots').innerHTML = STATIONS.map((s) => `<i class="${visited.has(s.n) ? 'on' : ''} ${s.n === current ? 'cur' : ''}"></i>`).join('');
+  $('progress-text').textContent = `${visited.size} of ${STATIONS.length} visited`;
+  $('progress-dots').innerHTML = STATIONS.map((s) => `<i class="${s.n === current ? 'cur' : visited.has(s.n) ? 'on' : ''}"></i>`).join('');
 }
 function renderFinder() {
   const s = byN(current);
