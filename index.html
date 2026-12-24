@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explore AR in Nottingham Cathedral</title>
+<meta name="description" content="Discovering Pugin's work in Nottingham Cathedral through an Augmented Reality experience.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<main id="intro" class="screen">
+  <section class="hero">
+    <h1>Explore AR in the Nottingham Cathedral</h1>
+    <p>Discovering Pugin’s work in the Nottingham Cathedral through an Augmented Reality experience</p>
+    <button id="start" class="btn">Start AR Experience</button>
+  </section>
+  <section class="dark">
+    <h2>How it works</h2>
+    <ol>
+      <li>Allow camera access when your browser asks.</li>
+      <li>Point your phone at the Seventh Station of the Cross, <em>Jesus falls the second time</em>.</li>
+      <li>Hold steady. The story and a 3D scan of the carving appear over it.</li>
+    </ol>
+    <p class="note">Please keep your sound off and be mindful of anyone at prayer.</p>
+  </section>
+</main>
+
+<div id="ar" class="screen" hidden>
+  <div id="ar-container"></div>
+  <div id="hint" class="hint">Point your camera at Station 7</div>
+  <div id="card" class="card" hidden>
+    <h3>The Seventh Station of the Cross</h3>
+    <p>Designed by Pugin and first decorated in colour, this panel was later painted over with a white-ish layer. The ongoing “Restoring Pugin” project is revealing his original decorative intent.</p>
+    <button id="toggle3d" class="btn small">Show 3D scan</button>
+  </div>
+  <button id="close" class="close" aria-label="Exit AR">✕</button>
+  <div id="error" class="error" hidden></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

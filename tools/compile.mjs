@@ -1,0 +1,12 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { writeFileSync } from 'fs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+const p = await b.newPage();
+p.on('console', m => { if(!m.text().startsWith('progress')) console.log('page:', m.text()) });
+p.on('pageerror', e => console.log('err:', e.message));
+await p.goto('http://localhost:8765/compile.html');
+await p.waitForFunction('window.ready===true');
+const b64 = await p.evaluate(() => window.compileTarget('./assets/station7-target.jpg'));
+writeFileSync('/home/claude/site/assets/targets.mind', Buffer.from(b64,'base64'));
+console.log('ok bytes', Buffer.from(b64,'base64').length);
+await b.close();
