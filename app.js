@@ -311,7 +311,7 @@ async function drawCertificate(name) {
   return c.toDataURL('image/png');
 }
 function drawStamp(g, x, y, r, date, rot) {
-  const ink = '#a3291f';
+  const ink = '#7a5b12';
   g.save(); g.translate(x, y); g.rotate(rot); g.strokeStyle = ink; g.fillStyle = ink;
   g.lineWidth = 8; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
   g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r - 46, 0, 7); g.stroke();
