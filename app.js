@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MindARThree } from './vendor/mindar/mindar-image-three.prod.js';
-import { STATIONS, roman, QUIET_TIMES, PANEL } from './stations.js';
+import { STATIONS, roman, QUIET_TIMES, PANEL, KINDS } from './stations.js';
 import { makeColourMaterial } from './colours.js';
 import { buzz } from './haptics.js';
 
@@ -170,6 +170,7 @@ function onFound(s) {
 function fillCard(s) {
   $('card-num').textContent = s.n; $('card-roman').textContent = roman(s.n);
   $('card-title').textContent = s.title; $('card-hook').textContent = s.hook;
+  $('card-kind').textContent = KINDS[s.kind] || ''; $('card-flag').textContent = s.flag || ''; $('card-flag').hidden = !s.flag;
   $('card-more-text').textContent = s.more; $('card-more').open = false;
   const nx = nextAfter(s.n);
   $('next-btn').textContent = nx ? `Next: Station ${roman(nx)} →` : 'See all stations →';
