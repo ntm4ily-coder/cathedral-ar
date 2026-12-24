@@ -158,3 +158,4 @@ summary{font-weight:500;cursor:pointer;padding:4px 0}
 .q-opt.right::after{content:' ✓';font-weight:600}
 .q-opt.picked{opacity:.45;text-decoration:line-through}
 .q-opt:disabled{cursor:default}
+.cert-img{width:100%;max-width:320px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}

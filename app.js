@@ -279,14 +279,21 @@ function openComplete() {
   const t = tripSummary();
   $('c-date').textContent = t.date; $('stamp-date').textContent = t.date.toUpperCase();
   $('c-stats').innerHTML = `<div><b>${t.count}</b><span>stations</span></div><div><b>${t.mins ?? '–'}</b><span>minutes</span></div>`;
-  show('complete'); buzz();
+  renderCertButton(); show('complete'); buzz();
   $('stamp').classList.remove('in'); void $('stamp').offsetWidth; $('stamp').classList.add('in');
 }
 $('complete-close').addEventListener('click', () => hide('complete'));
 $('c-again').addEventListener('click', () => { hide('complete'); renderList(); show('list'); });
 // ---------- quiz ----------
 let qi = 0; let qScore = 0;
-$('c-quiz').addEventListener('click', () => { qi = 0; qScore = 0; hide('q-done'); show('q-ask'); renderQuestion(); show('quiz'); });
+// once the certificate is saved, the summary button opens it again instead of the quiz
+const certName = () => localStorage.getItem('certName');
+function renderCertButton() { $('c-quiz').textContent = certName() !== null ? 'See my certificate' : 'Answer a quiz to save your certificate'; }
+$('c-quiz').addEventListener('click', async () => {
+  hide('q-done'); hide('q-cert');
+  if (certName() !== null) { hide('q-ask'); $('cert-img').src = await drawCertificate(certName()); show('q-cert'); show('quiz'); return; }
+  qi = 0; qScore = 0; show('q-ask'); renderQuestion(); show('quiz');
+});
 $('quiz-close').addEventListener('click', () => hide('quiz'));
 function renderQuestion() {
   const q = QUIZ[qi];
@@ -311,7 +318,10 @@ $('q-next').addEventListener('click', () => {
 
 $('c-cert').addEventListener('click', () => drawCertificate($('c-name').value.trim()).then((url) => {
   const a = document.createElement('a'); a.href = url; a.download = 'pugin-trail-certificate.png'; a.click();
+  localStorage.setItem('certName', $('c-name').value.trim()); renderCertButton();
+  $('cert-img').src = url; hide('q-done'); show('q-cert');   // show what they saved
 }));
+$('cert-back').addEventListener('click', () => { hide('quiz'); hide('q-cert'); show('complete'); $('complete').scrollTo(0, 0); });
 
 // Certificate as a PNG the visitor can keep (1080×1350, drawn on a canvas so it works offline).
 async function drawCertificate(name) {
@@ -327,8 +337,15 @@ async function drawCertificate(name) {
   g.font = '400 64px Lobster'; g.fillText(name || 'a curious visitor', W / 2, 425);
   g.font = '400 30px Poppins';
   ['walked the Stations of the Cross, II to XIII,', 'and saw Pugin’s panels in colour again.'].forEach((l, i) => g.fillText(l, W / 2, 495 + i * 44));
-  drawStamp(g, W / 2, 800, 190, t.date.toUpperCase(), -0.12);
-  g.font = '500 28px Poppins'; g.fillText(t.date, W / 2, 1100);
+  // trip numbers
+  [[String(t.count), 'stations'], [t.mins ? String(t.mins) : '–', 'minutes']].forEach(([num, label], i) => {
+    const x = W / 2 + (i ? 20 : -260), y = 585;
+    g.fillStyle = 'rgba(43,40,21,.08)'; g.beginPath(); g.roundRect(x, y, 240, 130, 24); g.fill();
+    g.fillStyle = '#2b2815'; g.font = '400 64px Lobster'; g.fillText(num, x + 120, y + 70);
+    g.font = '400 24px Poppins'; g.fillText(label, x + 120, y + 108);
+  });
+  drawStamp(g, W / 2, 900, 165, t.date.toUpperCase(), -0.12);
+  g.font = '500 28px Poppins'; g.fillText(t.date, W / 2, 1130);
   g.font = '400 22px Poppins'; g.globalAlpha = .7;
   g.fillText('Restoring Pugin · Nottingham Cathedral', W / 2, 1210);
   g.fillText('Colours shown in the app are an artistic impression.', W / 2, 1244); g.globalAlpha = 1;
@@ -336,7 +353,7 @@ async function drawCertificate(name) {
 }
 function drawStamp(g, x, y, r, date, rot) {
   const ink = '#7a5b12';
-  g.save(); g.translate(x, y); g.rotate(rot); g.strokeStyle = ink; g.fillStyle = ink;
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(r / 190, r / 190); r = 190; g.strokeStyle = ink; g.fillStyle = ink;
   g.lineWidth = 8; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
   g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r - 46, 0, 7); g.stroke();
   // letters spaced evenly right round the ring
