@@ -49,6 +49,8 @@ async function startAR() {
     renderer.setAnimationLoop(() => renderer.render(scene, camera));
   } catch (err) {
     console.error(err);
+    $('hint').hidden = true;
+    document.querySelectorAll('.mindar-ui-loading, .mindar-ui-scanning').forEach((el) => el.remove());
     $('error').textContent = 'Could not start the camera. Please allow camera access and open this page in Safari or Chrome.';
     $('error').hidden = false;
   }
