@@ -1,0 +1,67 @@
+import * as THREE from 'three';
+
+// "Pugin's colours" – an artistic impression, not a historical record.
+// Takes the photogrammetry texture and repaints the pale (overpainted) carving inside the
+// relief area: the recessed background becomes a gilded diaper pattern, raised figures are
+// painted in a Gothic Revival palette (vermilion, ultramarine, green, murrey) with gilded
+// edges, and saturated areas (the painted frame) are left alone. Texture brightness is
+// kept as shading. uBox and uLayers are tuned per scan.
+// uReveal (0..1) wipes the impression across the panel from left to right.
+export function makeColourMaterial(map, bounds) {
+  map.colorSpace = THREE.NoColorSpace;
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      map: { value: map },
+      uReveal: { value: 0 },
+      uMin: { value: bounds.min.clone() },
+      uMax: { value: bounds.max.clone() },
+      uBox: { value: new THREE.Vector4(0.23, 0.17, 0.79, 0.835) },   // relief area (x0, y0, x1, y1) in 0..1
+      uLayers: { value: new THREE.Vector3(0.45, 0.55, 0.9) },  // depth: background / figures / gilding
+    },
+    vertexShader: /* glsl */`
+      varying vec2 vUv; varying vec3 vPos;
+      void main() {
+        vUv = uv; vPos = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */`
+      uniform sampler2D map; uniform float uReveal; uniform vec3 uMin; uniform vec3 uMax; uniform vec4 uBox; uniform vec3 uLayers;
+      varying vec2 vUv; varying vec3 vPos;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+      void main() {
+        vec3 tex = texture2D(map, vUv).rgb;
+        vec3 n = (vPos - uMin) / (uMax - uMin);           // 0..1 across the panel
+        float lum = dot(tex, vec3(0.299, 0.587, 0.114));
+        float sat = max(tex.r, max(tex.g, tex.b)) - min(tex.r, min(tex.g, tex.b));
+        float pale = smoothstep(0.27, 0.17, sat) * smoothstep(0.36, 0.50, lum);  // cream overpaint
+        // only inside the carved relief, not the wall around the panel
+        float inside = smoothstep(uBox.x - 0.02, uBox.x + 0.02, n.x) * smoothstep(uBox.z + 0.02, uBox.z - 0.02, n.x)
+                     * smoothstep(uBox.y - 0.02, uBox.y + 0.02, n.y) * smoothstep(uBox.w + 0.02, uBox.w - 0.02, n.y);
+        pale *= inside;
+        float d = n.z;                                     // 0 = deepest, 1 = most raised
+        float r = noise(n.xy * vec2(3.2, 3.6) + 3.7);
+        vec3 robe = r < 0.30 ? vec3(0.66, 0.12, 0.10)      // vermilion
+                  : r < 0.55 ? vec3(0.13, 0.23, 0.58)      // ultramarine
+                  : r < 0.78 ? vec3(0.16, 0.38, 0.22)      // green
+                  :            vec3(0.45, 0.16, 0.32);     // murrey (rose-purple)
+        // gilded background with a fine diaper (dotted lattice), as in Gothic Revival panels
+        vec2 cell = n.xy * vec2(42.0, 50.0); vec2 f = fract(cell) - 0.5;
+        float dot_ = 1.0 - smoothstep(0.08, 0.13, length(f));
+        float lattice = 1.0 - smoothstep(0.0, 0.05, min(abs(f.x + f.y), abs(f.x - f.y)));
+        vec3 ground = mix(vec3(0.70, 0.52, 0.19), vec3(0.50, 0.14, 0.09), dot_ * 0.8);
+        ground = mix(ground, vec3(0.62, 0.44, 0.15), lattice * 0.35);
+        vec3 stone = vec3(0.84, 0.74, 0.56);               // architecture / ground line
+        vec3 base = d < uLayers.x ? ground : (d < uLayers.y ? mix(stone, robe, smoothstep(uLayers.x, uLayers.y, d)) : robe);
+        float shade = clamp(lum / 0.66, 0.30, 1.30);
+        vec3 painted = mix(tex, base * shade, pale);
+        painted = mix(painted, vec3(0.95, 0.78, 0.33) * shade, pale * smoothstep(uLayers.z, uLayers.z + 0.06, d) * 0.7); // gilded edges
+        float side = step(n.x, uReveal);
+        vec3 col = mix(tex, painted, side);
+        float line = 1.0 - smoothstep(0.0, 0.006, abs(n.x - uReveal));
+        col = mix(col, vec3(0.95, 0.82, 0.35), line * step(0.001, uReveal) * step(uReveal, 0.999));
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+}

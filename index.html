@@ -3,46 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Explore AR in Nottingham Cathedral</title>
-<meta name="description" content="Discovering Pugin's work in Nottingham Cathedral through an Augmented Reality experience.">
+<meta name="theme-color" content="#dad4be">
+<title>Explore AR in the Nottingham Cathedral</title>
+<meta name="description" content="Discovering Pugin's work in the Nottingham Cathedral through an Augmented Reality experience.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
-{ "imports": {
-  "three": "./vendor/three/three.module.js",
-  "three/addons/": "./vendor/three/addons/"
-} }
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 </head>
 <body>
+
+<!-- 1. Landing (Figma: Onboarding / Web) -->
 <main id="intro" class="screen">
-  <section class="hero">
+  <header class="hero">
+    <img class="hero-img" src="assets/img/hero-interior.jpg" alt="Painting of the cathedral's original richly coloured interior">
+    <button class="round-btn hero-down" data-scroll="#pugin" aria-label="Scroll down">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+  <section class="intro-copy">
     <h1>Explore AR in the Nottingham Cathedral</h1>
     <p>Discovering Pugin’s work in the Nottingham Cathedral through an Augmented Reality experience</p>
-    <button id="start" class="btn">Start AR Experience</button>
+    <button id="start" class="btn btn-dark">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M12 7l4 2.3v4.6L12 16l-4-2.1V9.3L12 7zm0 0v4.6m0 0l4-2.3m-4 2.3L8 9.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Start AR Experience
+    </button>
+    <p id="quiet-banner" class="quiet" hidden></p>
   </section>
-  <section class="dark">
-    <h2>How it works</h2>
-    <ol>
-      <li>Allow camera access when your browser asks.</li>
-      <li>Point your phone at the Seventh Station of the Cross, <em>Jesus falls the second time</em>.</li>
-      <li>Hold steady. The story and a 3D scan of the carving appear over it.</li>
-    </ol>
-    <p class="note">Please keep your sound off and be mindful of anyone at prayer.</p>
+
+  <section id="pugin" class="dark pugin">
+    <h2>The Cathedral and Pugin</h2>
+    <p>Nottingham Cathedral was designed by <strong>Augustus Welby Northmore Pugin,</strong> one of the key pioneers of the Gothic Revival architectural style in Britain during the early Victorian period.</p>
+    <img class="portrait" src="assets/img/pugin-portrait.png" alt="Portrait of A.W.N. Pugin">
   </section>
+  <section class="dark nave-sec">
+    <img class="nave" src="assets/img/nave.png" alt="The nave of St Barnabas Cathedral today">
+    <p>His works sought to bring the richness, colour and detail of the Middle Ages back to life, in the early Victorian period. (cited from the Cathedral’s website)</p>
+    <a class="btn btn-outline" href="https://www.stbarnabascathedral.org.uk/heritage/about/" target="_blank" rel="noopener">Learn more</a>
+  </section>
+
+  <section class="about">
+    <h2>About this AR experience</h2>
+    <p>Visitors can enhance their visit by viewing digital information overlaid on the physical structures via their mobile devices.</p>
+    <p>The project hopes to increase visitor engagement with the cathedral's architecture, fostering a deeper understanding of its history and design.</p>
+  </section>
+  <img class="university" src="assets/img/university.png" alt="Nottingham Trent University">
+  <section class="dark why">
+    <h2>Why Augmented Reality?</h2>
+    <div class="why-card"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 8h8v8H8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><h3>Overlaying Historical Context</h3><p>Imagine pointing your phone at a stained-glass window and seeing information pop up about its creation or the stories it depicts.</p></div>
+    <div class="why-card"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 2 4 21l8-4 8 4z" fill="currentColor"/></svg><h3>Revealing Hidden Details</h3><p>AR can highlight architectural features that might be overlooked.</p></div>
+    <div class="why-card"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m20 20-4.5-4.5M9 11h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Personalized Exploration</h3><p>Visitors can choose what information they want to learn about, tailoring their experience.</p></div>
+  </section>
+  <section class="thanks">
+    <h2>Project Acknowledgements</h2>
+    <p>We gratefully acknowledge the invaluable support of the University for providing the academic framework and resources for this project. We extend our sincere thanks to Paul and Helen from the Cathedral for their crucial information and for generously allowing me to conduct my Master's project within this esteemed institution. Their insights and cooperation were essential. Finally, we appreciate all who supported this endeavor, contributing to the completion of this project.</p>
+    <img class="logos" src="assets/img/partner-logos.png" alt="Nottingham Trent University, Heritage Fund and Nottingham Cathedral logos">
+  </section>
+  <footer class="foot">
+    <button class="round-btn foot-up" data-scroll="#intro" aria-label="Scroll to the top">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="foot-title">Scroll to the top</p>
+  </footer>
 </main>
 
+<!-- 2. Camera explainer (Figma: Scan QR / Camera access) -->
+<section id="camera" class="screen overlay-screen" hidden>
+  <div class="dialog">
+    <h3>Camera access</h3>
+    <p>Please allow access to the camera so that the app can recognize and scan the surroundings</p>
+    <button id="cam-allow" class="btn btn-dark wide">Allow access</button>
+    <button id="cam-deny" class="btn btn-outline-dark wide">Do not allow</button>
+  </div>
+</section>
+
+<!-- 3. Orientation (Figma: Scan QR 2) -->
+<section id="orient" class="screen overlay-screen" hidden>
+  <div class="dialog">
+    <h3>Orientation with the camera</h3>
+    <p>Point the camera at a Station of the Cross. Hold steady and the panel will come to life. Feel the buzz when it’s recognised.</p>
+    <button id="orient-next" class="btn btn-dark">Next</button>
+  </div>
+</section>
+
+<!-- 4. AR -->
 <div id="ar" class="screen" hidden>
   <div id="ar-container"></div>
-  <div id="hint" class="hint">Point your camera at Station 7</div>
-  <div id="card" class="card" hidden>
-    <h3>The Seventh Station of the Cross</h3>
-    <p>Designed by Pugin and first decorated in colour, this panel was later painted over with a white-ish layer. The ongoing “Restoring Pugin” project is revealing his original decorative intent.</p>
-    <button id="toggle3d" class="btn small">Show 3D scan</button>
+  <div class="ar-top">
+    <button id="stations-btn" class="pill" aria-label="All stations"><span id="progress-dots" class="dots"></span><span id="progress-text">0 of 14</span></button>
+    <button id="close" class="round-x" aria-label="Exit AR">✕</button>
   </div>
-  <button id="close" class="close" aria-label="Exit AR">✕</button>
+
+  <div id="finder" class="finder">
+    <div class="finder-thumb" id="finder-thumb"></div>
+    <div class="finder-text">
+      <strong id="finder-title">Find Station VII</strong>
+      <span id="finder-sub">Follow the numbered panels around the cathedral</span>
+      <button id="no-scan" class="link">Can’t get it to scan?</button>
+    </div>
+  </div>
+
+  <div id="card" class="card" hidden>
+    <div class="card-head">
+      <span class="badge" id="card-num">7</span>
+      <div><p class="eyebrow">Station <span id="card-roman">VII</span></p><h3 id="card-title"></h3></div>
+    </div>
+    <p id="card-hook" class="hook"></p>
+    <div class="reveal">
+      <span>Today</span>
+      <input id="reveal" type="range" min="0" max="100" value="0" aria-label="Reveal Pugin's colours">
+      <span>Pugin’s colours</span>
+    </div>
+    <p class="disclaimer">Colours are an artistic impression, not a historical record.</p>
+    <details id="card-more"><summary>Read more</summary><p id="card-more-text"></p></details>
+    <button id="next-btn" class="next"></button>
+  </div>
   <div id="error" class="error" hidden></div>
 </div>
+
+<!-- Stations list -->
+<section id="list" class="sheet" hidden>
+  <div class="sheet-inner">
+    <div class="sheet-head"><h3>Stations of the Cross</h3><button id="list-close" class="round-x dark" aria-label="Close">✕</button></div>
+    <p class="sheet-sub">Choose the station you want to find next.</p>
+    <ol id="station-list"></ol>
+  </div>
+</section>
+
+<!-- Without camera -->
+<section id="viewer" class="screen viewer" hidden>
+  <button id="viewer-back" class="round-x dark" aria-label="Back">✕</button>
+  <p class="eyebrow">Station <span id="v-roman"></span></p>
+  <h2 id="v-title"></h2>
+  <div id="v-media" class="v-media"></div>
+  <p id="v-hook" class="hook"></p>
+  <p id="v-more"></p>
+  <button id="v-next" class="btn btn-dark"></button>
+</section>
+
+<!-- Quiet times -->
+<section id="quiet" class="screen overlay-screen" hidden>
+  <div class="dialog">
+    <h3>Not available right now</h3>
+    <p id="quiet-text"></p>
+    <button id="quiet-ok" class="btn btn-dark wide">Explore the stations without AR</button>
+    <button id="quiet-close" class="btn btn-outline-dark wide">Back</button>
+  </div>
+</section>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>
